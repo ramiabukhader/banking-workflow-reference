@@ -62,7 +62,9 @@ CREATE TABLE workflow_case (
     updated_at     timestamptz NOT NULL DEFAULT now(),
     closed_at      timestamptz,
     CONSTRAINT chk_closed_consistency
-        CHECK ((status IN ('CLOSED','REJECTED')) = (closed_at IS NOT NULL))
+        CHECK ((status IN ('CLOSED','REJECTED')) = (closed_at IS NOT NULL)),
+    CONSTRAINT chk_case_closed_after_created
+        CHECK (closed_at IS NULL OR closed_at >= created_at)
 );
 
 -- Work items belonging to a case ----------------------------------------------
@@ -76,7 +78,9 @@ CREATE TABLE task (
     assigned_user_id bigint REFERENCES app_user(user_id),
     due_at           timestamptz,
     created_at       timestamptz NOT NULL DEFAULT now(),
-    completed_at     timestamptz
+    completed_at     timestamptz,
+    CONSTRAINT chk_task_completed_after_created
+        CHECK (completed_at IS NULL OR completed_at >= created_at)
 );
 
 -- Approval steps (segregation of duties) --------------------------------------
