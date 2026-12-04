@@ -110,7 +110,9 @@ CREATE TABLE sla_tracking (
 -- Append-only audit trail ------------------------------------------------------
 CREATE TABLE audit_event (
     event_id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    case_id         bigint REFERENCES workflow_case(case_id) ON DELETE SET NULL,
+    -- RESTRICT, not SET NULL: deleting a case must not rewrite its audit rows
+    -- and detach the evidence from the case it describes.
+    case_id         bigint REFERENCES workflow_case(case_id) ON DELETE RESTRICT,
     action          text NOT NULL,                 -- controlled vocabulary
     actor_user_id   bigint REFERENCES app_user(user_id),
     actor_role_code text,
