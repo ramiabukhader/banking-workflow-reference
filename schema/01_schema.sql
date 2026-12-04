@@ -153,3 +153,24 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trg_case_updated
     BEFORE UPDATE ON workflow_case
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- Segregation of duties: the user who prepared (created) a case may not decide
+-- its approvals. A CHECK constraint cannot see workflow_case, so use a trigger.
+CREATE OR REPLACE FUNCTION enforce_approval_segregation() RETURNS trigger AS $$
+BEGIN
+    IF NEW.decided_by IS NOT NULL AND EXISTS (
+        SELECT 1 FROM workflow_case c
+        WHERE  c.case_id = NEW.case_id
+        AND    c.created_by = NEW.decided_by
+    ) THEN
+        RAISE EXCEPTION 'segregation of duties: user % created case % and cannot decide its approval',
+            NEW.decided_by, NEW.case_id
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_approval_segregation
+    BEFORE INSERT OR UPDATE OF decided_by, case_id ON approval
+    FOR EACH ROW EXECUTE FUNCTION enforce_approval_segregation();

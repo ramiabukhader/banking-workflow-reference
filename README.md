@@ -101,7 +101,8 @@ banking-workflow-reference/
 - **Stable business keys** (`case_reference`, `task_reference`) alongside surrogate
   identity primary keys.
 - **Status as data** via enum columns that reports and access rules can filter on.
-- **Segregation of duties** enforced by a check constraint on `approval`.
+- **Segregation of duties** enforced by a trigger on `approval`: the user who
+  created a case cannot decide its approvals.
 - **Append-only audit** with a `correlation_id` for end-to-end tracing.
 - **Attachments by reference** — metadata and a `storage_uri` only, never blobs.
 
