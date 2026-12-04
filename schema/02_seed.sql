@@ -18,27 +18,27 @@ INSERT INTO app_user (username, display_name, role_id) VALUES
     ('alovelace','Ada Lovelace',      (SELECT role_id FROM role WHERE code = 'APPROVER')),
     ('kjohnson', 'Katherine Johnson', (SELECT role_id FROM role WHERE code = 'AUDITOR'));
 
-INSERT INTO workflow_case (case_reference, title, status, priority, owner_user_id, created_by, closed_at) VALUES
+INSERT INTO workflow_case (case_reference, title, status, priority, owner_user_id, created_by, created_at, closed_at) VALUES
     ('CASE-2026-000123', 'Account review request',   'PENDING_APPROVAL', 'HIGH',
         (SELECT user_id FROM app_user WHERE username = 'ghopper'),
-        (SELECT user_id FROM app_user WHERE username = 'aturing'), NULL),
+        (SELECT user_id FROM app_user WHERE username = 'aturing'), now() - interval '2 days', NULL),
     ('CASE-2026-000124', 'Standard onboarding check', 'IN_REVIEW', 'MEDIUM',
         (SELECT user_id FROM app_user WHERE username = 'ghopper'),
-        (SELECT user_id FROM app_user WHERE username = 'aturing'), NULL),
+        (SELECT user_id FROM app_user WHERE username = 'aturing'), now() - interval '3 days', NULL),
     ('CASE-2026-000125', 'Document verification',     'CLOSED', 'LOW',
         (SELECT user_id FROM app_user WHERE username = 'ghopper'),
-        (SELECT user_id FROM app_user WHERE username = 'aturing'), now() - interval '4 days');
+        (SELECT user_id FROM app_user WHERE username = 'aturing'), now() - interval '6 days', now() - interval '4 days');
 
-INSERT INTO task (task_reference, case_id, name, state, assigned_user_id, due_at, completed_at) VALUES
+INSERT INTO task (task_reference, case_id, name, state, assigned_user_id, created_at, due_at, completed_at) VALUES
     ('TASK-0001', (SELECT case_id FROM workflow_case WHERE case_reference = 'CASE-2026-000123'),
         'Initial review',     'COMPLETED',   (SELECT user_id FROM app_user WHERE username = 'aturing'),
-        now() - interval '1 day', now() - interval '1 day'),
+        now() - interval '2 days', now() - interval '1 day', now() - interval '1 day'),
     ('TASK-0002', (SELECT case_id FROM workflow_case WHERE case_reference = 'CASE-2026-000123'),
         'Approver sign-off',  'OPEN',        (SELECT user_id FROM app_user WHERE username = 'alovelace'),
-        now() + interval '1 day', NULL),
+        now() - interval '1 day', now() + interval '1 day', NULL),
     ('TASK-0003', (SELECT case_id FROM workflow_case WHERE case_reference = 'CASE-2026-000124'),
         'Collect documents',  'IN_PROGRESS', (SELECT user_id FROM app_user WHERE username = 'aturing'),
-        now() + interval '2 days', NULL);
+        now() - interval '2 days', now() + interval '2 days', NULL);
 
 INSERT INTO approval (case_id, step_number, decision, decided_by, decided_at, comment) VALUES
     ((SELECT case_id FROM workflow_case WHERE case_reference = 'CASE-2026-000123'),
